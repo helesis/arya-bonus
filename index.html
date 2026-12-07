@@ -2433,8 +2433,15 @@ talepleriYukle();
     yaz("Veriler yükleniyor…");
     const token = () => Clerk.session.getToken({ template: "neon" });
     try {
-      const t = await token();
-      const [ben, veri] = await Promise.all([oku("kullanicilar?select=rol,ad", t), oku("site_veri?select=veri", t)]);
+      /* Veritabanı uykudan uyanırken ilk istekte kimlik boş gelebiliyor:
+         rol bulunamazsa kısa beklemeyle iki kez daha dene */
+      let ben = [], veri = [];
+      for (let deneme = 0; deneme < 3; deneme++) {
+        if (deneme) { yaz("Veritabanı uyanıyor, tekrar deneniyor…"); await new Promise(r => setTimeout(r, 1500 * deneme)); }
+        const t = await token();
+        [ben, veri] = await Promise.all([oku("kullanicilar?select=rol,ad", t), oku("site_veri?select=veri", t)]);
+        if (ben.length && veri.length) break;
+      }
       if (!ben.length || !veri.length) {
         yaz("Bu hesabın bu sayfaya erişimi yok.", true); cikisDugmesi(); return;
       }
