@@ -2443,7 +2443,10 @@ talepleriYukle();
         if (ben.length && veri.length) break;
       }
       if (!ben.length || !veri.length) {
-        yaz("Bu hesabın bu sayfaya erişimi yok.", true); cikisDugmesi(); return;
+        let gorulen = "";
+        try { gorulen = await oku("rpc/kimligim", await token()); } catch (_) {}
+        yaz("Bu hesabın bu sayfaya erişimi yok." + (gorulen ? ` (Veritabanının gördüğü kimlik: ${gorulen})` : " (Veritabanı bu girişte kimlik göremedi.)"), true);
+        cikisDugmesi(); return;
       }
       window.ARYA_OTURUM = { url: NEON.url, rol: ben[0].rol, ad: ben[0].ad, token, cikis };
       window.__ARYA_VERI__ = veri[0].veri;
